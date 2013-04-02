@@ -1,0 +1,46 @@
+**JsonElement**
+  - Description: Any element of JSON
+  - Formal Definition: VirtualJsonRoot|JsonProperty|JsonType
+  - Children:
+    - **VirtualJsonRoot**
+      - Description: Contains an unordered list of JsonElements which comprises invalid JSON
+      - Formal Definition: (JsonElement(,JsonElement)*)?
+      - Example: [1],true,{},"key":"value"
+    - **JsonProperty**
+      - Description: JsonType value mapped to a String key
+      - Formal Definition: String:JsonType
+      - Examples: "key":"value", "key":true
+    - **JsonType**
+      - Description: Any part of JSON that can also be a value
+      - Formal Definition: JsonCollection|JsonPrimitive
+      - Children:
+        - **JsonCollection**
+          - Description: A container for other JsonElements
+          - Formal Definition: JsonObject|JsonArray
+          - Children:
+            - **JsonObject**
+              - Description: Set of JsonProperties
+              - Formal Definition: {(JsonProperty(,JsonProperty)*)?}
+              - Example: {"key1":"value","key2":5,"key3":[],"key4":{}}
+            - **JsonArray**
+              - Description: Collection of JsonType
+              - Formal Definition: [(JsonType(,JsonType)*)?]
+              - Example: ["foo", null, 5, true, {}, []]
+        - **JsonPrimitive**
+          - Description: Any non-collection JSON value
+          - Formal Definition: JsonBoolean|JsonNumber|JsonString|JsonNull
+          - Children:
+            - **JsonBoolean**
+              - Description: Represents a boolean value
+              - Formal Definition: true|false
+            - **JsonNumber**
+              - Description: Represents a numeric value
+              - Formal Definition: long|double
+              - Examples: 1, 1.2
+            - **JsonString**
+              - Description: Represents an alphanumeric value as a series of characters
+              - Formal Definition: "(char)*"
+              - Examples: "hello", "w0Rl|)"
+            - **JsonNull**
+              - Description: Represents a litaral null value
+              - Formal Definition: null
