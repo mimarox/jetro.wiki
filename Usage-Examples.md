@@ -75,5 +75,7 @@ class FavoritesTransformer extends UniformChainedJsonVisitor<String> {
 
 Init your transformation:
 ```
-return Jetro.transform(source).applying(new FavoritesTransformer()).andReturnAsObject(BeanContainingFavorite.class);
+return Jetro.transform(source)
+.applying(new FavoritesTransformer())
+.andReturnAsObject(BeanContainingFavorite.class);
 ```
