@@ -1,20 +1,37 @@
+## The transformation API
+
+The transformation API is what sets Jetro apart from other JSON libraries. You can use it like so:
+
+```
+public InputStream transformJson(final InputStream source) {
+    return Jetro.transform(source).applying(
+        new TransformationSpecification() {
+            
+            @Override
+            public void specify() {
+                at("$.foo[-]").addJsonValue(true);
+                at("$.bar").replaceIf(jsonType -> jsonType instanceof JsonBoolean).with(1);
+            }
+        }).andReturnAsInputStream();
+}
+```
+
+Besides the source and returned type there are a number of other types supported falling into three categories: stream, tree and objects. Besides the shown manipulation methods there are a number of other methods to support various other transformation patterns.
+
 ## Transform json directly
 
-This is useful if you don't need any mapping from json to object, if you just do smaller transformations (changing values, adding new properties), this stream-oriented transformation is very fast:
+If you need transformations not supported by the transformation API, you can implement your own JsonVisitors.
 
 ```
 public class MyJsonTransformer extends UniformChainedJsonVisitor<String> {
     private boolean isMyValue = false;
-
-    public JobsJsonTransformer(JsonVisitor<String> writer) {
-        super(writer);
-    }
 
     @Override
     protected String beforeVisitValue(String value) {
         String result = value;
         if (isMyValue) {
             result = "My new value string";
+            isMyValue = false;
         }
         return result;
     }
@@ -28,20 +45,8 @@ public class MyJsonTransformer extends UniformChainedJsonVisitor<String> {
 
 Start your transformation:
 ```
-public String tranformJson(String in) {
-    JsonReturningVisitor writer = new JsonReturningVisitor();
-    MyJsonTransformer myTransformer = new MyJsonTransformer(writer);
-	StreamVisitingReader reader = new StreamVisitingReader(new JsonReader(new StringReader(in)));
-	try {
-		reader.accept(myTransformer);
-	} finally {
-		try {
-			reader.close();
-		} catch (IOException e) {
-			LOG.error("Failed executing transformation.", e);
-		}
-	}
-	return writer.getVisitingResult();
+public String tranformJson(final String source) {
+    return Jetro.transform(source).applying(new MyJsonTransformer()).andReturnAsJson();
 }
 ```
 
@@ -52,10 +57,6 @@ Write your transformer:
 ```
 class FavoritesTransformer extends UniformChainedJsonVisitor<String> {
 	private ObjectMapper mapper = new ObjectMapper();
-
-	public FavoritesTransformer(JsonVisitor<String> writer) {
-		super(writer);
-	}
 
 	@Override
 	protected String beforeVisitValue(String value) {
@@ -74,17 +75,5 @@ class FavoritesTransformer extends UniformChainedJsonVisitor<String> {
 
 Init your transformation:
 ```
-JsonReturningVisitor writer = new JsonReturningVisitor();
-FavoritesTransformer favoritesTransformer = new FavoritesTransformer(writer);
-StreamVisitingReader reader = new StreamVisitingReader(new JsonReader(new StringReader(in)));
-try {
-	reader.accept(favoritesTransformer);
-} finally {
-	try {
-		reader.close();
-	} catch (IOException e) {
-		LOG.error("Failed executing Favorites transformer.", e);
-	}
-}
-return writer.getVisitingResult();
+return Jetro.transform(source).applying(new FavoritesTransformer()).andReturnAsObject(BeanContainingFavorite.class);
 ```
